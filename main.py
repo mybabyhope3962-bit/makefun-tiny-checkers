@@ -1,4 +1,5 @@
-import json,os,sys,urllib.request  # tiny checkers engine: alpha-beta, deterministic node budget
+import json,os,sys,urllib.request  # tiny checkers engine: alpha-beta search, transposition table,
+# iterative deepening 6->8 plies under a deterministic 20,000-node budget (never the clock)
 U=os.environ.get("MAKEFUN_ENV_URL") or sys.exit("no env")
 RC=[(i//4,(i%4)*2+(i//4)%2) for i in range(32)]
 IX={p:i for i,p in enumerate(RC)}
@@ -38,7 +39,7 @@ def moves(b,side):
 def apply(b,mv,side):
     nb=b[:]; p=nb[mv[0]]; nb[mv[0]]='.'
     for a,z in zip(mv,mv[1:]):
-        if abs(a//4-z//4)==2: nb[(a+z)//2 if False else IX[( (RC[a][0]+RC[z][0])//2, (RC[a][1]+RC[z][1])//2 )]]='.'
+        if abs(a//4-z//4)==2: nb[IX[((RC[a][0]+RC[z][0])//2,(RC[a][1]+RC[z][1])//2)]]='.'
     if p=='b' and mv[-1]//4==7: p='B'
     if p=='w' and mv[-1]//4==0: p='W'
     nb[mv[-1]]=p; return nb
